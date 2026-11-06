@@ -76,7 +76,7 @@ Die Formel „Energie je Strecke ~ v²“ sagt bei 10 % **17.4 %** voraus.
 
 - **Die Parameter sind willkürlich** (Masse, Widerstand, 3 MW, 0,7 m/s², 144 km/h). Die Struktur (Rollen spart Bremsenergie) hängt nicht daran, die Zahlen schon.
 - **Die Rollpunkt-Regel ist eine Heuristik** mit ein bis zwei Parametern; eine klügere Regel mit mehreren Rollphasen würde die Lücke zum Optimum auf welligen Profilen und im Gefälle verkleinern. „Optimum gegen Rollpunkt-Regel“
-  ist daher eine obere Schranke dessen, was Optimierung gegenüber einer Fahrerregel bringt; gegenüber gleichmäßigem Langsamfahren ist die Aussage robust.
+  ist daher nur gegenüber mindestens ebenso guten Regeln eine obere Schranke dessen, was Optimierung bringt; gegenüber der gemessenen Regel ist der Wert eine untere Schranke für den wahren Vorsprung des Optimums, denn die DP-Energie ist selbst eine obere Schranke für das Optimum. Gegenüber gleichmäßigem Langsamfahren ist die Aussage robust.
 - **Die DP hat einen Fehlerboden von etwa 0,3 bis 0,5 %** (Raster, Zugkraftgrenze in Zellmitte); auf flacher Strecke liegt sie deshalb knapp *hinter* der Rollpunkt-Regel.
 - **Das Gefälle ist ein Extremfall** (im Mittel −6 ‰ über 20 km): Die Prozentzahlen sind dort schlecht konditioniert, weil die Energie der schnellsten Fahrt klein ist; die Tempolimit-Zonen sind nicht mit den anderen Typen
   vergleichbar, weil dort schon gleichmäßiges Langsamfahren viel spart.

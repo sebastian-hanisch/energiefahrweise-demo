@@ -226,8 +226,8 @@ Bremsverzögerung {C.DECEL} m/s², Höchsttempo {C.V_TOP * 3.6:.0f} km/h. Alle W
 
 **Energie.** Traktionsarbeit am Rad in MJ; Bremsen kostet nichts und gewinnt nichts zurück, außer in der Variante mit Rückspeisung (Gutschrift {int(100 * C.REGEN_ETA)} % der Bremsarbeit). **Fahrzeitreserve** r: Das Budget ist (1 + r) mal die schnellste Fahrt des Simulators.
 
-**Grenzen.** Ein Zug, eine Strecke, keine Signale und kein Fahrplan; keine Zugbildung, kein Schlupf. Die DP hat einen Fehlerboden von etwa 0,3 bis 0,5 %: Unterschiede darunter sind nicht belastbar. Die Rollpunkt-Regel ist eine Heuristik; das Optimum ist deshalb
-eine obere Schranke dessen, was Optimierung gegenüber einer Fahrerregel bringt.
+**Grenzen.** Ein Zug, eine Strecke, keine Signale und kein Fahrplan; keine Zugbildung, kein Schlupf. Die DP hat einen Fehlerboden von etwa 0,3 bis 0,5 %: Unterschiede darunter sind nicht belastbar. Die Rollpunkt-Regel ist eine Heuristik; der Vorsprung des Optimums ist deshalb
+nur gegenüber mindestens ebenso guten Regeln eine obere Schranke dessen, was Optimierung bringt; gegenüber der gemessenen Regel ist er eine untere Schranke für den wahren Vorsprung (die DP-Energie ist selbst eine obere Schranke für das Optimum).
 """
     )
 
