@@ -39,7 +39,7 @@ st.title("🚄 Energieoptimale Fahrweise: Rollen schlägt Langsamfahren")
 st.markdown(
     """
 Ein Zug fährt **20 km** von Halt zu Halt, und der Fahrplan lässt ihm eine **Fahrzeitreserve**. Wie spart man damit Energie? Die naheliegende Antwort ist **gleichmäßig langsamer fahren**; die bekannte
-Formel „Energie je Strecke ~ v²“ (Slow Steaming) sagt dafür eine feste Ersparnis voraus. Aber ein Zug hat Masse und Bremsen: Ein großer Teil seiner Energie geht beim **Bremsen** verloren. **Rollen** (Zugkraft
+Formel „Energie je Strecke ~ v²“ (Slow Steaming) sagt dafür eine feste Ersparnis voraus. Aber ein Zug hat Masse und Bremsen: Ein großer Teil seiner Energie geht beim **Bremsen** verloren. **Rollen** (Coasting: Zugkraft
 abschalten) macht daraus Strecke. Die Demo vergleicht bei **gleicher Fahrzeit** gleichmäßiges Langsamfahren, eine **einfache Rollpunkt-Regel** (Beschleunigen, Beharren, Rollen, Bremsen) und das **Optimum**
 (dynamische Programmierung über Ort und Geschwindigkeit) und zeigt, **wo die Formel falsch liegt** und **wo die einfache Regel schon genügt**.
 """
@@ -94,7 +94,7 @@ with st.spinner("Rechne die vier Fahrweisen (die dynamische Programmierung brauc
     run = _live(settings["reserve"], settings["profile"], settings["regen"], settings["seed"])
 results, prof = run["results"], run["profile"]
 st.caption(
-    f"Profil „{C.PROFILE_LABELS[settings['profile']]}“, Seed {settings['seed']}: {int(prof['L'] / 1000)} km, Höhenunterschied {TR.height_profile(prof)[-1]:+.0f} m, höchstens {C.V_TOP * 3.6:.0f} km/h. "
+    f"Profil „{C.PROFILE_LABELS[settings['profile']]}“, Zufalls-Seed {settings['seed']}: {int(prof['L'] / 1000)} km, Höhenunterschied {TR.height_profile(prof)[-1]:+.0f} m, höchstens {C.V_TOP * 3.6:.0f} km/h. "
     f"Schnellste Fahrt {run['T_min']:.0f} s, Fahrzeitbudget {run['T_budget']:.0f} s. Rechenzeit dieses Laufs {run['seconds']:.1f} s (beim ersten Aufruf; danach aus dem Zwischenspeicher)."
 )
 
@@ -132,7 +132,7 @@ view = st.radio("Fahrweise anzeigen", C.VIEW_OPTIONS, key="view_select", horizon
                 help="Reine Anzeigewahl: welche Fahrweise als Geschwindigkeitsverlauf gezeigt wird (keine Einstellung der Rechnung).")
 st.plotly_chart(build_speed_profile(run, view), width="stretch", key=f"speed_{settings}_{view}")
 st.caption("Farbe = Fahrphase der gewählten Fahrweise (blau Antrieb oder Halten, grün Rollen, rot Bremsen); grau die schnellste Fahrt, gestrichelt das Tempolimit; unten das Steigungsprofil (orange bergauf, blau bergab).")
-summary_lines = [f"Profil {C.PROFILE_LABELS[settings['profile']]}, Seed {settings['seed']}, Fahrzeitreserve {run['reserve']:g} %, {C.REGEN_LABELS[settings['regen']]}",
+summary_lines = [f"Profil {C.PROFILE_LABELS[settings['profile']]}, Zufalls-Seed {settings['seed']}, Fahrzeitreserve {run['reserve']:g} %, {C.REGEN_LABELS[settings['regen']]}",
                  f"Fahrweise {C.METHOD_LABELS[view]}: {results[view]['E']:.0f} MJ ({E.saving_pct(run, view):.0f} % weniger als die schnellste Fahrt), Fahrzeit {results[view]['T']:.0f} s."]
 st.download_button("📄 Fahrbefehle als PDF herunterladen", data=generate_plan_pdf(results[view], "Fahrbefehle", summary_lines), file_name="fahrbefehle.pdf", mime="application/pdf", key="pdf_download")
 
@@ -141,7 +141,7 @@ st.markdown("---")
 st.subheader("📐 Was die Messreihe zeigt")
 typ = settings["profile"]
 s10 = R.summary(res, typ, 10.0)
-st.caption(f"Vorgerechnet (tools/sweep.py): {s10['n']} Zufallsprofile je Profiltyp und Reserve (Seeds {res['meta']['seeds'][0]}–{res['meta']['seeds'][1] - 1}), Mittel ± Standardfehler; Ersparnis in Prozent der Energie der schnellsten Fahrt. "
+st.caption(f"Vorgerechnet (tools/sweep.py): {s10['n']} Zufallsprofile je Profiltyp und Reserve (Zufalls-Seeds {res['meta']['seeds'][0]}–{res['meta']['seeds'][1] - 1}), Mittel ± Standardfehler; Ersparnis in Prozent der Energie der schnellsten Fahrt. "
            f"Gezeigt ist der gewählte Profiltyp „{C.PROFILE_LABELS[typ]}“ bei 10 % Reserve.")
 d1, d2, d3, d4 = st.columns(4)
 d1.metric("Gleichmäßig langsamer", f"{s10['saving_a']:.0f} ± {s10['saving_a_se']:.0f} %", help="Mittlere Ersparnis bei 10 % Fahrzeitreserve.")
@@ -173,7 +173,7 @@ with st.expander("🔧 Wie wir das erreichen – vollständiger Methodenvergleic
         st.markdown(
             "**Schnellste Fahrt:** mit voller Zugkraft beschleunigen, das Tempo halten, so spät wie möglich bremsen. **Gleichmäßig langsamer:** dasselbe mit einem gesenkten Höchsttempo, so gewählt, dass die Fahrzeit das Budget erreicht. "
             "**Rollpunkt-Regel:** Beschleunigen, Beharren, ab einem Rollpunkt Zugkraft aus (Rollen), dann Bremsen; der Rollpunkt trifft das Budget, das Reisetempo ist unter einigen Kandidaten energieminimal. "
-            "**Optimum:** dynamische Programmierung über Ort (250-m-Zellen) und Geschwindigkeit (0,1 m/s) mit einem Lagrange-Parameter auf der Zeit: Sie minimiert Energie plus λ mal Zeit; λ wird so gesucht, dass die Fahrzeit das Budget erreicht. "
+            "**Optimum:** dynamische Programmierung über Ort (250-m-Zellen) und Geschwindigkeit (0,1 m/s) mit einem Lagrange-Multiplikator auf der Zeit: Sie minimiert Energie plus λ mal Zeit; λ wird so gesucht, dass die Fahrzeit das Budget erreicht. "
             "Übergänge sind Halten, Beschleunigen und Bremsen auf Rasterzielen sowie Rollen, volle Zugkraft und volle Bremsung mit interpoliertem Zielzustand."
         )
         st.dataframe(pd.DataFrame([{"Fahrweise": C.METHOD_LABELS[k], "Energie (MJ)": round(results[k]["E"], 1), "Fahrzeit (s)": round(results[k]["T"], 1), "Traktion (MJ)": round(results[k]["balance"]["traction"], 1),
@@ -246,7 +246,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $dx$, $dt$ | Länge der Zelle, Fahrzeit in der Zelle |
 | $\eta$ | Anteil der Bremsarbeit, der gutgeschrieben wird (ohne Rückspeisung null) |
 | $E_k$, $dt_k$ | Energie und Fahrzeit in Zelle $k$ |
-| $\lambda$ | Preis der Zeit (Lagrange-Parameter) |
+| $\lambda$ | Preis der Zeit (Lagrange-Multiplikator) |
 | $r$ | Fahrzeitreserve gegen die schnellste Fahrt |
 
 [Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/energiefahrweise-erklaert.html#fachleute)
@@ -258,7 +258,7 @@ with st.expander("📐 Mathematische Formulierung"):
 **Bewegung.** Je Zelle konstante Beschleunigung $a$: $F = m_\mathrm{eff}\, a + R(v) + m g \sin\alpha$ mit mittlerer Zugkraft $F$, Zeit $dt = 2\,dx/(v_i + v_j)$ und Energie $\max(F, 0)\,dx - \eta\, \max(-F, 0)\,dx$.
 Zugkraft $F \le \min(F_\mathrm{max}, P_\mathrm{max}/v)$, Verzögerung $\ge -0{,}7$ m/s², Tempolimit je Zelle.
 
-**Optimum.** $\min \sum_k E_k$ unter $\sum_k dt_k \le T_b$ löst man über $\min \sum_k (E_k + \lambda\, dt_k)$ mit Bellman-Rückwärtsrechnung über (Ort, Geschwindigkeit); $\lambda \ge 0$ per Bisektion, gewählt wird die zulässige Spur ($T \le T_b$).
+**Optimum.** $\min \sum_k E_k$ unter $\sum_k dt_k \le T_b$ löst man über $\min \sum_k (E_k + \lambda\, dt_k)$ mit Bellman-Rückwärtsrechnung über (Ort, Geschwindigkeit); der Lagrange-Multiplikator $\lambda \ge 0$ per Bisektion, gewählt wird die zulässige Spur ($T \le T_b$).
 Die Energie als Funktion der Reserve ist für das Optimum konvex fallend (gemessen).
 
 **Formel.** Slow Steaming: Energie je Strecke $\propto v^2$, Fahrzeit $\propto 1/v$, also Energie $= E_\mathrm{schnellst} / (1 + r)^2$ und Ersparnis $1 - 1/(1+r)^2$.

@@ -13,7 +13,7 @@ Ein Zug fährt 20 km von Halt zu Halt, und der Fahrplan lässt ihm eine **Fahrze
 
 Wie viel Energie spart eine Fahrzeitreserve, wenn der Zug Masse, Steigungen und Bremsen hat? Die bekannte Formel „Energie je Strecke ~ v²“ der [slow-steaming-demo](https://github.com/sebastian-hanisch/slow-steaming-demo)
 (Schiff, kubischer Verbrauch, keine Dynamik) sagt für eine um den Faktor 1 + r längere Fahrzeit eine Ersparnis von 1 − 1/(1 + r)² voraus. Ein Zug verliert aber in der schnellsten Fahrt einen großen Teil seiner
-Energie in der Bremse; **Rollen** (Zugkraft abschalten) macht daraus Strecke. Das ist kein Slow-Steaming-Effekt: Dort sinkt die Energie nur mit dem Tempo, hier kommt es auf die Dynamik an. Die Struktur der optimalen
+Energie in der Bremse; **Rollen** (Coasting: Zugkraft abschalten) macht daraus Strecke. Das ist kein Slow-Steaming-Effekt: Dort sinkt die Energie nur mit dem Tempo, hier kommt es auf die Dynamik an. Die Struktur der optimalen
 Fahrt (Beschleunigen mit voller Zugkraft, Geschwindigkeit halten, Rollen, Bremsen) ist aus der Literatur bekannt: Howlett, *The optimal control of a train*, Annals of Operations Research 98 (2000); Khmelnitsky,
 *On an optimal control problem of train operation*, IEEE Transactions on Automatic Control 45(7) (2000); Howlett und Pudney, *Energy-Efficient Train Control*, Springer 1995; Albrecht u. a., *The key principles of optimal
 train control*, Transportation Research Part B 94 (2016). Neu ist hier die Messreihe gegen die Formel und gegen eine einfache Fahrerregel.
@@ -26,7 +26,7 @@ train control*, Transportation Research Part B 94 (2016). Neu ist hier die Messr
   Tempolimit-Zonen und im Gefälle. Die ehrliche Erzählung lautet deshalb „Rollen schlägt Langsamfahren, die Optimierung bringt auf profilreicher Strecke noch einmal etwas obendrauf“.
 - **Ein Entwicklungsfehler der Vorab-Messreihe, hier übernommen als Regel:** Eine DP nur mit Rasterzielen war bei kleinen Zellen um 15 % zu langsam, weil die Geschwindigkeitsänderung je Zelle kleiner als der
   Rasterschritt ist. Erst Sonderübergänge mit freiem Zielzustand und interpolierter Wertfunktion (Rollen, volle Zugkraft, volle Bremsung) machten sie brauchbar; die Tests prüfen die DP deshalb gegen eine
-  Vollaufzählung und gegen einen unabhängigen Zeitintegrator.
+  vollständige Enumeration und gegen einen unabhängigen Zeitintegrator.
 - Gegenüber der Vorab-Messreihe gröberes Raster (250-m-Zellen, 0,1 m/s statt 0,05 m/s) und ein ganzzahliger Profilgenerator (SplitMix64); die Zahlen sind neu gemessen und stimmen in der Größenordnung überein.
 - Port 8971.
 
@@ -43,16 +43,16 @@ train control*, Transportation Research Part B 94 (2016). Neu ist hier die Messr
 
 - **Gleichmäßig langsamer** und **Rollpunkt-Regel** (`efw_strategies.py`): Vorwärts-Rückwärts-Simulator (volle Zugkraft, spätestes Bremsen). Gleichmäßig langsamer senkt das Höchsttempo per Bisektion, bis die Fahrzeit
   das Budget erreicht. Die Rollpunkt-Regel schaltet ab einem Rollpunkt die Zugkraft ab; der Rollpunkt trifft das Budget, das Reisetempo ist unter einigen Kandidaten und am Rand des zulässigen Bereichs (per Bisektion gesucht) energieminimal. Im Gefälle ist dieser Bereich nur etwa 0,2 m/s breit; ohne die Randsuche lag die Regel dort bis zu 15 % über der Gittersuche (Orakel-Prüfung, `tests/test_oracle_efw.py`).
-- **Optimum** (`efw_dp.py`): dynamische Programmierung über Ort (250-m-Zellen) und Geschwindigkeit (0,1 m/s) mit einem Lagrange-Parameter auf der Zeit: Minimiert wird Energie plus λ mal Zeit, λ per Bisektion so, dass die Fahrzeit das
+- **Optimum** (`efw_dp.py`): dynamische Programmierung über Ort (250-m-Zellen) und Geschwindigkeit (0,1 m/s) mit einem Lagrange-Multiplikator auf der Zeit: Minimiert wird Energie plus λ mal Zeit, λ per Bisektion so, dass die Fahrzeit das
   Budget erreicht. Übergänge: Halten, Beschleunigen und Bremsen auf Rasterzielen sowie Rollen, volle Zugkraft und volle Bremsung mit interpoliertem Zielzustand; die Vorwärtsspur läuft im kontinuierlichen Zustand.
   Gewählt wird die zulässige Spur, der Wert ist eine obere Schranke des wahren Optimums.
 - **Nachprüfung:** `efw_physics.replay` fährt die Steuerfolge des Optimums unabhängig per Zeitintegration (Runge-Kutta 4. Ordnung) nach; die Demo bietet das im Tab „Optimum nachprüfen“ an.
-- **Vorgerechnete Messreihe** (`tools/sweep.py` → `data/efw_results.json`, rund 5 Minuten parallel): fünf Profiltypen zu je 30 Profilen (Seeds 100–129), fünf Reserven (2,5 / 5 / 10 / 15 / 20 %), alle Verfahren;
+- **Vorgerechnete Messreihe** (`tools/sweep.py` → `data/efw_results.json`, rund 5 Minuten parallel): fünf Profiltypen zu je 30 Profilen (Zufalls-Seeds 100–129), fünf Reserven (2,5 / 5 / 10 / 15 / 20 %), alle Verfahren;
   dazu je 8 Profile flach und wellig mit Rückspeisung bei 10 %. Live läuft die gewählte Strecke mit dem gewählten Budget (einige Sekunden).
 
 ## Befunde (gemessen, keine Behauptungen)
 
-Alle Zahlen stehen in `tests/test_claims.py`. 30 Profile je Typ (Seeds 100–129), Mittel ± Standardfehler; **Ersparnis** in Prozent der Energie der schnellsten Fahrt, bei 10 % Fahrzeitreserve, ohne Rückspeisung.
+Alle Zahlen stehen in `tests/test_claims.py`. 30 Profile je Typ (Zufalls-Seeds 100–129), Mittel ± Standardfehler; **Ersparnis** in Prozent der Energie der schnellsten Fahrt, bei 10 % Fahrzeitreserve, ohne Rückspeisung.
 Die Formel „Energie je Strecke ~ v²“ sagt bei 10 % **17.4 %** voraus.
 
 | Profiltyp | gleichmäßig langsamer | Rollpunkt-Regel | Optimum (DP) | Optimum gegen Rollpunkt-Regel |
@@ -85,7 +85,7 @@ Die Formel „Energie je Strecke ~ v²“ sagt bei 10 % **17.4 %** voraus.
 
 ## Tests
 
-Siehe `tests/`: Zugphysik von Hand gerechnet (Widerstand, Zelle, Rollen, volle Zugkraft, Bremsen), Profile eingefroren, **DP gegen eine Vollaufzählung aller 78 125 Geschwindigkeitsfolgen auf einer winzigen Strecke**
+Siehe `tests/`: Zugphysik von Hand gerechnet (Widerstand, Zelle, Rollen, volle Zugkraft, Bremsen), Profile eingefroren, **DP gegen eine vollständige Enumeration aller 78 125 Geschwindigkeitsfolgen auf einer winzigen Strecke**
 (`tests/test_dp.py`), die Steuerfolge der DP gegen einen unabhängigen Zeitintegrator, Vorwärts-Rückwärts-Simulator mit Energiebilanz, Meldungen an ihren Schwellen mit künstlichen Zahlen, Statistik an einer von Hand gerechneten
 Mini-Ergebnisdatei, Preset-Kriterien (jedes Kriterium kippt einzeln), `test_claims.py` (jede README-Zahl gegen die Ergebnisdatei), AppTest-Rauchtests (Voreinstellung, jedes Preset, Randwerte, Permalink, Nachprüfen-Tab).
 Keine Wall-Clock-Assertions. `tools/mutation_check.py` baut einzelne Fehler in die Module ein und prüft, ob die Tests sie finden.
@@ -102,7 +102,7 @@ python -m pytest tests -q
 | `efw_constants.py` | feste Annahmen, Regler-Stufen, Rechenraster, Presets |
 | `efw_rng.py`, `efw_track.py` | SplitMix64; Profile aus 500-m-Einheiten |
 | `efw_physics.py` | Zugphysik je Zelle, Sondersteuerungen, Interpolation, unabhängiger Zeitintegrator |
-| `efw_dp.py` | dynamische Programmierung über (Ort, Geschwindigkeit) mit Lagrange-Parameter |
+| `efw_dp.py` | dynamische Programmierung über (Ort, Geschwindigkeit) mit Lagrange-Multiplikator |
 | `efw_strategies.py` | Vorwärts-Rückwärts-Simulator, gleichmäßig langsamer, Rollpunkt-Regel |
 | `efw_evaluation.py` | Live-Rechnung, Energiebilanz, v²-Formel, Meldungen |
 | `efw_results.py`, `efw_stories.py`, `efw_presets.py` | Auswertung der Messreihe; Preset-Kriterien; Permalink und Presets |
