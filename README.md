@@ -14,9 +14,9 @@ Ein Zug fährt 20 km von Halt zu Halt, und der Fahrplan lässt ihm eine **Fahrze
 Wie viel Energie spart eine Fahrzeitreserve, wenn der Zug Masse, Steigungen und Bremsen hat? Die bekannte Formel „Energie je Strecke ~ v²“ der [slow-steaming-demo](https://github.com/sebastian-hanisch/slow-steaming-demo)
 (Schiff, kubischer Verbrauch, keine Dynamik) sagt für eine um den Faktor 1 + r längere Fahrzeit eine Ersparnis von 1 − 1/(1 + r)² voraus. Ein Zug verliert aber in der schnellsten Fahrt einen großen Teil seiner
 Energie in der Bremse; **Rollen** (Coasting: Zugkraft abschalten) macht daraus Strecke. Das ist kein Slow-Steaming-Effekt: Dort sinkt die Energie nur mit dem Tempo, hier kommt es auf die Dynamik an. Die Struktur der optimalen
-Fahrt (Beschleunigen mit voller Zugkraft, Geschwindigkeit halten, Rollen, Bremsen) ist aus der Literatur bekannt: Howlett, *The optimal control of a train*, Annals of Operations Research 98 (2000); Khmelnitsky,
-*On an optimal control problem of train operation*, IEEE Transactions on Automatic Control 45(7) (2000); Howlett und Pudney, *Energy-Efficient Train Control*, Springer 1995; Albrecht u. a., *The key principles of optimal
-train control*, Transportation Research Part B 94 (2016). Neu ist hier die Messreihe gegen die Formel und gegen eine einfache Fahrerregel.
+Fahrt (Beschleunigen mit voller Zugkraft, Geschwindigkeit halten, Rollen, Bremsen) ist aus der Literatur bekannt: Howlett, Pudney und Albrecht, *Optimal driving strategies for a fleet of trains on level track with prescribed
+intermediate signal times and safe separation*, Vorabfassung [arXiv:2104.00135v4](https://arxiv.org/abs/2104.00135) (2022), Abschnitte 1.3 und 1.4; Scheepmaker und Goverde, *Energy-efficient train control using nonlinear bounded
+regenerative braking*, Transportation Research Part C 121 (2020) 102852, Einleitung ([doi](https://doi.org/10.1016/j.trc.2020.102852)). Die Demo fügt eine Messreihe gegen die Formel und gegen eine einfache Rollpunkt-Regel hinzu.
 
 ## Befunde und Korrekturen gegenüber dem Plan
 
@@ -35,7 +35,7 @@ train control*, Transportation Research Part B 94 (2016). Neu ist hier die Messr
 - **Zug:** 400 t, Drehmassenzuschlag 6 %, Fahrwiderstand R(v) = 4000 N + 60 N·s/m · v + 6 N·s²/m² · v², Zugkraft F ≤ min(200 kN, 3 MW / v), Bremsverzögerung höchstens 0,7 m/s², Höchsttempo 144 km/h.
   Alle Werte sind willkürlich gewählt und nicht an eine reale Baureihe angelehnt.
 - **Strecke:** 20 km aus 40 Einheiten zu 500 m, je Einheit Steigung in Promille und Tempolimit. Fünf zufällige Profiltypen: **flach**, **wellig** (Höhenunterschied null), **rampe**, **tempolimit** (flach mit ein bis zwei
-  Zonen mit 20, 25 oder 30 m/s), **gefälle** (Extremfall mit Netto-Gefälle von rund 125 m). Alles ganzzahlig mit **SplitMix64** (`efw_rng.py`, `efw_track.py`).
+  Zonen mit 20, 25 oder 30 m/s), **gefälle** (Extremfall mit Netto-Gefälle; in den 30 Profilen der Messreihe im Mittel 117 m Höhenverlust, zwischen 59 und 168 m). Alles ganzzahlig mit **SplitMix64** (`efw_rng.py`, `efw_track.py`).
 - **Energie:** Traktionsarbeit am Rad in MJ; Bremsen kostet nichts und gewinnt nichts zurück, außer in der Variante mit Rückspeisung (Gutschrift 60 % der Bremsarbeit).
 - **Fahrzeitreserve r:** Das Budget ist (1 + r) mal die schnellste Fahrt eines unabhängigen Simulators; r = 2,5 bis 20 %.
 
@@ -74,11 +74,11 @@ Die Formel „Energie je Strecke ~ v²“ sagt bei 10 % **17.4 %** voraus.
 
 ## Ehrliche Grenzen
 
-- **Die Parameter sind willkürlich** (Masse, Widerstand, 3 MW, 0,7 m/s², 144 km/h). Die Struktur (Rollen spart Bremsenergie) hängt nicht daran, die Zahlen schon.
-- **Die Rollpunkt-Regel ist eine Heuristik** mit ein bis zwei Parametern; eine klügere Regel mit mehreren Rollphasen würde die Lücke zum Optimum auf welligen Profilen und im Gefälle verkleinern. „Optimum gegen Rollpunkt-Regel“
-  ist daher nur gegenüber mindestens ebenso guten Regeln eine obere Schranke dessen, was Optimierung bringt; gegenüber der gemessenen Regel ist der Wert eine untere Schranke für den wahren Vorsprung des Optimums, denn die DP-Energie ist selbst eine obere Schranke für das Optimum. Gegenüber gleichmäßigem Langsamfahren ist die Aussage robust.
+- **Die Parameter sind willkürlich** (Masse, Widerstand, 3 MW, 0,7 m/s², 144 km/h), und die Zahlen hängen an ihnen. Aus welchen Fahrzuständen eine optimale Fahrt besteht, ist dagegen ein Ergebnis der Theorie (siehe oben).
+- **Die Rollpunkt-Regel ist eine Heuristik** mit ein bis zwei Parametern; eine Regel mit mehreren Rollphasen könnte die Lücke zum Optimum auf welligen Profilen und im Gefälle verkleinern (nicht gemessen). „Optimum gegen Rollpunkt-Regel“
+  gilt daher nur für diese Regel; gegenüber einer besseren Regel fällt der Vorsprung kleiner aus. Gegenüber der gemessenen Regel ist der gemessene Wert eine untere Schranke für den Vorsprung des wahren Optimums im Modell, denn die DP-Energie ist selbst eine obere Schranke für dessen Energie.
 - **Die DP hat einen Fehlerboden von etwa 0,3 bis 0,5 %** (Raster, Zugkraftgrenze in Zellmitte); auf flacher Strecke liegt sie deshalb knapp *hinter* der Rollpunkt-Regel.
-- **Das Gefälle ist ein Extremfall** (im Mittel −6 ‰ über 20 km): Die Prozentzahlen sind dort schlecht konditioniert, weil die Energie der schnellsten Fahrt klein ist; die Tempolimit-Zonen sind nicht mit den anderen Typen
+- **Das Gefälle ist ein Extremfall** (in den 30 Profilen der Messreihe im Mittel −5,8 ‰ über 20 km): Die Prozentzahlen sind dort schlecht konditioniert, weil die Energie der schnellsten Fahrt klein ist; die Tempolimit-Zonen sind nicht mit den anderen Typen
   vergleichbar, weil dort schon gleichmäßiges Langsamfahren viel spart.
 - Ein Zug, eine Strecke, keine Signale, kein Fahrplan, ohne Schlupf; mit Rückspeisung nur zwei Profiltypen mit je 8 Profilen. Die Standardfehler gelten für Zufallsprofile dieser Generatoren, nicht für reale Strecken.
 - **Nicht belegt:** konkrete Praxis-Einsparquoten (etwa aus Fahrerassistenzsystemen) und der Vergleich mit DP-Ansätzen aus der Literatur.

@@ -78,7 +78,7 @@ with st.sidebar:
     st.slider("Fahrzeitreserve (%)", C.RESERVE_MIN, C.RESERVE_MAX, step=C.RESERVE_STEP, key="reserve_slider", format="%.1f",
               help="Wie viel länger der Zug als in der schnellsten Fahrt brauchen darf (Prozent). Alle Fahrweisen werden auf diese Fahrzeit gerechnet.")
     st.select_slider("Streckenprofil", options=C.PROFILE_TYPES, key="profile_select", format_func=lambda t: C.PROFILE_LABELS[t],
-                     help="Steigungsprofil der 20 km. Wellig: Höhenunterschied null. Gefälle ist ein Extremfall mit Netto-Gefälle (rund 125 m Höhenverlust).")
+                     help="Steigungsprofil der 20 km. Wellig: Höhenunterschied null. Gefälle ist ein Extremfall mit Netto-Gefälle (in den 30 Profilen der Messreihe im Mittel 117 m Höhenverlust).")
     st.select_slider("Rückspeisung", options=C.REGEN_OPTIONS, key="regen_select", format_func=lambda o: C.REGEN_LABELS[o],
                      help="Mit Rückspeisung wird ein Teil der Bremsenergie zurückgewonnen und der Energie gutgeschrieben.")
     st.number_input("Zufalls-Seed", min_value=bounds("seed_input")[0], max_value=bounds("seed_input")[1], step=1, key="seed_input",
@@ -220,14 +220,14 @@ with st.expander("Wie funktioniert diese Demo?"):
     st.markdown(
         f"""
 **Zug.** {C.MASS / 1000:.0f} t Masse (mit {int((C.ROT - 1) * 100)} % Drehmassenzuschlag), Fahrwiderstand R(v) = {C.RES_A:.0f} N + {C.RES_B:.0f} N·s/m · v + {C.RES_C:.0f} N·s²/m² · v², größte Zugkraft {C.F_MAX / 1000:.0f} kN, größte Leistung {C.P_MAX / 1e6:.0f} MW,
-Bremsverzögerung {C.DECEL} m/s², Höchsttempo {C.V_TOP * 3.6:.0f} km/h. Alle Werte sind willkürlich gewählt und nicht an eine reale Baureihe angelehnt; die Struktur der Aussagen (Rollen spart Bremsenergie) hängt nicht daran, die Zahlen schon.
+Bremsverzögerung {C.DECEL} m/s², Höchsttempo {C.V_TOP * 3.6:.0f} km/h. Alle Werte sind willkürlich gewählt und nicht an eine reale Baureihe angelehnt, und die Zahlen hängen an ihnen. Aus welchen Fahrzuständen eine optimale Fahrt besteht (Beschleunigen mit voller Zugkraft, Geschwindigkeit halten, Rollen, Bremsen), ist dagegen ein Ergebnis der Theorie.
 
 **Strecke.** {int(C.LENGTH_M / 1000)} km aus {C.N_UNITS} Einheiten zu {int(C.UNIT_M)} m; je Einheit eine Steigung in Promille und ein Tempolimit. Fünf Profiltypen werden zufällig erzeugt (flach, wellig mit Höhenunterschied null, flach mit einer Rampe, flach mit Tempolimit-Zonen, Gefälle als Extremfall).
 
 **Energie.** Traktionsarbeit am Rad in MJ; Bremsen kostet nichts und gewinnt nichts zurück, außer in der Variante mit Rückspeisung (Gutschrift {int(100 * C.REGEN_ETA)} % der Bremsarbeit). **Fahrzeitreserve** r: Das Budget ist (1 + r) mal die schnellste Fahrt des Simulators.
 
-**Grenzen.** Ein Zug, eine Strecke, keine Signale und kein Fahrplan; keine Zugbildung, kein Schlupf. Die DP hat einen Fehlerboden von etwa 0,3 bis 0,5 %: Unterschiede darunter sind nicht belastbar. Die Rollpunkt-Regel ist eine Heuristik; der Vorsprung des Optimums ist deshalb
-nur gegenüber mindestens ebenso guten Regeln eine obere Schranke dessen, was Optimierung bringt; gegenüber der gemessenen Regel ist er eine untere Schranke für den wahren Vorsprung (die DP-Energie ist selbst eine obere Schranke für das Optimum).
+**Grenzen.** Ein Zug, eine Strecke, keine Signale und kein Fahrplan; keine Zugbildung, kein Schlupf. Die DP hat einen Fehlerboden von etwa 0,3 bis 0,5 %: Unterschiede darunter sind nicht belastbar. Die Rollpunkt-Regel ist eine Heuristik; der gemessene Vorsprung des Optimums gilt
+nur für diese Regel und fällt gegenüber einer besseren kleiner aus. Gegenüber der gemessenen Regel ist er eine untere Schranke für den Vorsprung des wahren Optimums im Modell (die DP-Energie ist selbst eine obere Schranke für dessen Energie).
 """
     )
 

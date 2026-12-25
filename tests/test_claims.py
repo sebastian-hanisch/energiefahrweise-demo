@@ -4,12 +4,14 @@
 """
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import efw_constants as C
 import efw_evaluation as E
 import efw_results as R
 import efw_stories as S
+import efw_track as T
 
 README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
 
@@ -42,6 +44,13 @@ def test_the_table_in_the_readme(s10):
         s = s10[t]
         line = f"| {name} | {pm(s['saving_a'], s['saving_a_se'])} | {pm(s['saving_coast'], s['saving_coast_se'])} | {pm(s['saving_dp'], s['saving_dp_se'])} | {pm(s['dp_vs_coast'], s['dp_vs_coast_se'])} |"
         assert line.replace("**−0.0", "**-0.0").replace("−", "-") in README.replace("−", "-"), line
+
+
+def test_the_height_loss_of_the_downhill_profiles_in_the_readme():
+    drop = np.array([-T.height_profile(T.make_profile("gefaelle", seed))[-1] for seed in C.SWEEP_SEEDS])
+    assert len(drop) == 30
+    assert f"im Mittel {drop.mean():.0f} m Höhenverlust, zwischen {drop.min():.0f} und {drop.max():.0f} m" in README
+    assert f"im Mittel −{drop.mean() / C.LENGTH_M * 1000:.1f} ‰ über 20 km".replace(".", ",") in README
 
 
 def test_the_formula_in_the_readme(s10):
